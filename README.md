@@ -7,6 +7,25 @@ Cartridge for the Commodore 64 that packs a punch.
 Kung Fu Flash can emulate different cartridge types, load PRG files and use D64 disk images.
 Just place your desired CRT, PRG or D64 files on a FAT formatted microSD card and use the built-in launcher to execute them.
 
+## Version 1.55L
+
+This is a modified version of Kung Fu Flash v1.55. The official v1.55 waits at start until an SD card is inserted. The L version also starts without one.
+
+Without an SD card:
+
+* The launcher shows a "No SD card" page
+* PRG and P00 files can be sent from a PC via [USB](#usb-port)
+* BASIC, the kill options and the diagnostic tool are available
+* Settings and the phi2 offset can't be saved, as they are stored on the SD card
+* CRT files and disk images can't be started
+
+With an SD card, it is intended to work as v1.55. If the card is inserted or found later, the C64 is reset and the normal start continues.
+
+The L version has not yet been tested on a real C64.
+
+Firmware files for v1.55L and the official v1.55 are in the [release](release) folder. To go back, select the v1.55 file in the launcher, or [install it via USB or SWD](firmware/README.md).
+See [CLAUDE.md](CLAUDE.md) for how to build the firmware.
+
 ## Hardware
 
 There are three buttons on the cartridge; a reset button, a menu button for starting the launcher, and a special button that is used by the freezer cartridges.
@@ -85,13 +104,6 @@ Just place the KungFuFlash_v1.xx.upd file on the SD card and select the file in 
 The newest firmware can be found [here](https://codeberg.org/KimJorgensen/KungFuFlash/releases/).
 
 For initial firmware installation, [see here](firmware/README.md).
-
-## Use Without SD Card
-
-As of firmware v1.55L, the launcher also starts without an SD card. BASIC, the kill options, the diagnostic tool, and program transfer via USB are available.
-The C64 is reset and the cartridge works as normal when a FAT formatted SD card is inserted.
-
-Settings and the phi2 offset are stored on the SD card, and are not available without it.
 
 ## Limitations
 
