@@ -58,6 +58,7 @@ static inline void options_add_text(OPTIONS_STATE *state, const char *text);
 static void options_add_text_block(OPTIONS_STATE *state, const char *text);
 static void options_add_select(OPTIONS_STATE *state, const char *text, u8 flags, u8 element_no);
 static inline void options_add_dir(OPTIONS_STATE *state, const char *text);
+static OPTIONS_STATE * build_options(const char *title, const char *message);
 static u8 handle_options(void);
 
 static const char * options_element_text(OPTIONS_ELEMENT *element, const char *text);

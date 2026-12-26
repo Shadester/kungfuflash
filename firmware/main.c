@@ -47,20 +47,28 @@ int main(void)
     log("System configured\n");
     c64_launcher_mode();
 
-    bool sd_msg_shown = false;
-    while (!mount_sd_card())
-    {
-        if (!sd_msg_shown)
-        {
-            c64_enable();
-            c64_send_message("Please insert a FAT formatted SD card");
-            sd_msg_shown = true;
-        }
+    mount_sd_card();
+    bool start = auto_boot();
 
-        delay_ms(1000);
+    // Only the diagnostic tool can be auto started without a SD card
+    if (!sd_card_mounted && dat_file.boot_type != DAT_DIAG)
+    {
+        c64_enable();
+        menu_loop();
+
+        if (sd_card_mounted)
+        {
+            // SD card found, continue as if it was there from the start
+            c64_launcher_mode();
+            load_dat();
+        }
+        else
+        {
+            start = true;
+        }
     }
 
-    if (!auto_boot())
+    if (!start)
     {
         c64_enable();
         menu_loop();

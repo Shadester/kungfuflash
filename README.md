@@ -86,6 +86,13 @@ The newest firmware can be found [here](https://codeberg.org/KimJorgensen/KungFu
 
 For initial firmware installation, [see here](firmware/README.md).
 
+## Use Without SD Card
+
+As of firmware v1.55L, the launcher also starts without an SD card. BASIC, the kill options, the diagnostic tool, and program transfer via USB are available.
+The C64 is reset and the cartridge works as normal when a FAT formatted SD card is inserted.
+
+Settings and the phi2 offset are stored on the SD card, and are not available without it.
+
 ## Limitations
 
 Kung Fu Flash is a so called Software Defined Cartridge where a fast microcontroller emulates cartridge hardware in software.

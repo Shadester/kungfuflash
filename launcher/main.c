@@ -93,8 +93,8 @@ static Directory *dir = NULL;
 const char programNameVer[FW_NAME_SIZE] = KUNG_FU_FLASH_VER_UPD;
 #pragma rodata-name (pop)
 
-static const char programBar[] = {"          " KUNG_FU_FLASH_VER "           "};
-static const char menuBar[] =    {"          " KUNG_FU_FLASH_VER "  <F1> Help"};
+static const char programBar[] = {"         " KUNG_FU_FLASH_VER "           "};
+static const char menuBar[] =    {"         " KUNG_FU_FLASH_VER "  <F1> Help"};
 
 int main(void)
 {

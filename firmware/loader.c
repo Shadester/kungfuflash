@@ -446,15 +446,17 @@ static void upd_program(void)
     }
 }
 
+static bool sd_card_mounted;
+
 static bool mount_sd_card(void)
 {
-    if (!filesystem_mount())
+    sd_card_mounted = filesystem_mount() && dir_change("/");
+    if (sd_card_mounted)
     {
-        return false;
+        log("SD Card successfully mounted");
     }
 
-    log("SD Card successfully mounted");
-    return dir_change("/");
+    return sd_card_mounted;
 }
 
 static bool load_dat(void)

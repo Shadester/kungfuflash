@@ -97,6 +97,11 @@ static u8 settings_save(OPTIONS_STATE *state, OPTIONS_ELEMENT *element, u8 flags
 
 static u8 handle_settings(void)
 {
+    if (!sd_card_mounted)
+    {
+        return no_sd_dir(NULL); // Settings are saved on the SD card
+    }
+
     settings_flags = dat_file.flags;
 
     OPTIONS_STATE *options = options_init("Settings");

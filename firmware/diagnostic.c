@@ -115,7 +115,8 @@ static bool diag_send_result(bool saving)
     }
     else
     {
-        sprint(scratch_buf, "%40s\r\n", diag_saving);
+        sprint(scratch_buf, "%40s\r\n",
+               sd_card_mounted ? diag_saving : "No SD card");
         usb_send_text(scratch_buf);
         c64_send_text_wait(COLOR_LIGHTRED, 0, 9, scratch_buf);
     }

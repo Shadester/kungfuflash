@@ -31,11 +31,12 @@
 #include "menu_t64.c"
 #include "menu_options.c"
 #include "menu_utilities.c"
+#include "menu_no_sd.c"
 #include "menu_settings.c"
 
 static void menu_loop(void)
 {
-    menu = sd_menu_init();
+    menu = sd_card_mounted ? sd_menu_init() : &no_sd_menu;
     char *search = sd_state.search;
 
     u8 cmd = CMD_MENU;
@@ -51,6 +52,14 @@ static void menu_loop(void)
             if (usb_gotc())
             {
                 dat_file.boot_type = DAT_USB;
+                should_save_dat = false;
+                cmd = CMD_WAIT_SYNC;
+                c64_disable();
+                break;
+            }
+
+            if (no_sd_card_found())
+            {
                 should_save_dat = false;
                 cmd = CMD_WAIT_SYNC;
                 c64_disable();
@@ -141,7 +150,7 @@ static void menu_loop(void)
     }
 
     c64_interface(false);
-    if (should_save_dat)
+    if (should_save_dat && sd_card_mounted)
     {
         save_dat();
     }
