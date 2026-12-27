@@ -13,7 +13,7 @@ The L version also starts without an SD card. See "Version 1.55L" in `README.md`
 | `dfu-util` | Any | Optional: recovery via USB |
 
 Use exactly this GCC version. It builds the v1.55 source to a file that is identical to the official release.
-Newer versions make larger code: 13.3, 14.2, 14.3 and 15.2 all did, and v1.55L has only 64 bytes free.
+Newer versions make larger code: 13.3, 14.2, 14.3 and 15.2 all did, and v1.55L has only 8 bytes free.
 
 Install on macOS (Apple silicon):
 
@@ -57,4 +57,5 @@ make version=1.55L GCC_PATH=$HOME/.local/xpack-arm-gcc-10.3.1-2.3/bin
 - `firmware/menu_no_sd.c`: "No SD card" page and the search for a card
 - `firmware/menu.c`: `menu_loop()` leaves the page when a card is found
 - `firmware/loader.c`: `usb_load_crt()` receives a CRT file via USB. The PC side is `send_crt()` in kff-rs (`crates/kff-core/src/launcher.rs`), so change both together
+- `firmware/stm32f4xx/usb.c`: `usb_poll_reset()` polls USB without its interrupt while a CRT or disk image runs, only for the reset request
 - `firmware/eapi.c`: without a card, EasyFlash writes are not saved and erase fails

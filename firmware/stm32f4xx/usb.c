@@ -375,11 +375,14 @@ IRQ_HANDLER OTG_FS_IRQHandler(void)
     usbd_poll(&udev);
 }
 
-static void usb_disable(void)
+// Handle USB without its interrupt, only to see a reset request from the PC.
+// Always returns true, so it can be used as c64_wait_handler
+static bool usb_poll_reset(void)
 {
-    usbd_connect(&udev, false);
-    usbd_enable(&udev, false);
-    NVIC_DisableIRQ(OTG_FS_IRQn);
+    usbd_poll(&udev);
+    urx_pos = 0;    // Nobody reads the data, and a full buffer blocks requests
+    usb_gotc();     // Restarts to the menu if requested
+    return true;
 }
 
 /*************************************************

@@ -78,8 +78,9 @@ int main(void)
     {
 #if !(LOG_ENABLED)
         // Disable all interrupts besides the C64 bus handler beyond this point
-        // to ensure consistent response times
-        usb_disable();
+        // to ensure consistent response times. USB is polled when waiting
+        NVIC_DisableIRQ(OTG_FS_IRQn);
+        c64_wait_handler = usb_poll_reset;
 #endif
     }
 
@@ -107,6 +108,13 @@ int main(void)
     {
         diag_loop();
     }
+
+#if !(LOG_ENABLED)
+    while (dat_file.boot_type == DAT_CRT)
+    {
+        usb_poll_reset();
+    }
+#endif
 
     dbg("In main loop...");
     while (true)

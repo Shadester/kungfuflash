@@ -230,6 +230,12 @@ static void eapi_loop(void)
     eapi_open_dat(&file);
     while (true)
     {
+#if !(LOG_ENABLED)
+        while (!ef3_gotc())
+        {
+            usb_poll_reset();
+        }
+#endif
         u8 command = ef3_receive_command();
         switch (command)
         {
