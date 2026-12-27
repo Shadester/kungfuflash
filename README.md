@@ -29,13 +29,13 @@ See [CLAUDE.md](CLAUDE.md) for how to build the firmware.
 
 ### CRT files via USB
 
-Newer builds of v1.55L also have:
+The current build of v1.55L also has:
 
 * CRT files can be sent via USB with `kff run game.crt` from [kff-rs](https://github.com/Shadester/kff-rs). As with a CRT from the SD card, the first 64 KB stay in RAM and only the rest is written to flash memory
 * `kff reset` also works while a CRT or a disk image runs. USB does nothing else then
 * Data from USB is received faster
 
-This build has not yet been tested on a real C64. The v1.55L file in the release folder is the older build, without these changes.
+The first build of v1.55L did not have this, but shows the same version. If `kff run game.crt` asks for a newer build, install the file from the release folder again.
 
 ## Hardware
 

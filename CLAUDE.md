@@ -40,7 +40,7 @@ make version=1.55L GCC_PATH=$HOME/.local/xpack-arm-gcc-10.3.1-2.3/bin
 - The version comes only from `version=`. Without it, the version is `1.XX`.
 - Run `make clean` before you change the version, because old object files keep the old version text.
 - `make clean` deletes `firmware/build/`. Copy files that you want to keep to `release/`.
-- `release/KungFuFlash_v1.55L.upd` is the older build, without CRT via USB. Commit `6df173a` gives a file identical to it.
+- With unchanged source, the result must be identical to `release/KungFuFlash_v1.55L.upd`.
 
 ## Constraints
 
