@@ -205,7 +205,7 @@ static u8 handle_unsupported_warning(const char *message, const char *file_name,
 static u8 handle_unsaved_crt(const char *file_name, void (*handle_save)(u8))
 {
     OPTIONS_STATE *options = build_options("Unsaved changes",
-                                           "How do you want to save the changes to CRT?");
+                                           "Save the changes to CRT?");
     options_add_text_block(options, file_name);
     options_add_callback(options, handle_save, "Overwrite file", SELECT_FLAG_OVERWRITE);
     options_add_callback(options, handle_save, "New file", 0);
@@ -293,7 +293,7 @@ static u8 handle_file_options(const char *file_name, u8 file_type, u8 element_no
 static u8 handle_upgrade_menu(const char *firmware, u8 element_no)
 {
     OPTIONS_STATE *options = build_options("Firmware Upgrade",
-                                           "This will upgrade the firmware to");
+                                           "Upgrade firmware to");
     options_add_text_block(options, firmware);
     options_add_select(options, "Upgrade", SELECT_FLAG_ACCEPT, element_no);
     options_add_dir(options, "Cancel");

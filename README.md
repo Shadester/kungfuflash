@@ -31,7 +31,7 @@ See [CLAUDE.md](CLAUDE.md) for how to build the firmware.
 
 The current build of v1.55L also has:
 
-* CRT files can be sent via USB with `kff run game.crt` from [kff-rs](https://github.com/Shadester/kff-rs). As with a CRT from the SD card, the first 64 KB stay in RAM and only the rest is written to flash memory
+* CRT files can be sent via USB with `kff run game.crt` from [kff-rs](https://github.com/Shadester/kff-rs). As with a CRT from the SD card, the first 64 KB stay in RAM and only the rest is written to flash memory. If flash memory already has the same data, it is not written again (needs a `kff` version that supports this)
 * `kff reset` also works while a CRT or a disk image runs. USB does nothing else then
 * Data from USB is received faster
 

@@ -520,14 +520,14 @@ static bool sd_c128_only_warning(u8 flags)
 
 static u8 sd_handle_c128_only_warning(const char *file_name, u8 element)
 {
-    return handle_unsupported_warning("Cartridge will only work on a C128",
+    return handle_unsupported_warning("Cartridge needs a C128",
         file_name, element);
 }
 
 static u8 sd_handle_fw_not_in_root(const char *file_name)
 {
     return handle_unsupported_ex("Unsupported",
-        "Please put the firmware file in the root directory of the SD card",
+        "Firmware file must be in the SD card root",
         file_name);
 }
 
@@ -665,7 +665,7 @@ static u8 sd_handle_load(SD_STATE *state, const char *file_name, u8 file_type,
             sd_send_prg_message("Programming flash memory.");
 
             if (!crt_load_file(&file, &header,
-                               flags & SELECT_FLAG_VIC ? CRT_FLAG_VIC : CRT_FLAG_NONE))
+                               flags & SELECT_FLAG_VIC ? CRT_FLAG_VIC : CRT_FLAG_NONE, 0))
             {
                 sd_send_warning_restart("Failed to read CRT file", file_name);
             }

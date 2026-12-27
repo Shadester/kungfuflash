@@ -410,12 +410,19 @@ static u32 crt_calc_flash_crc(u8 banks)
     return crc_get();
 }
 
-static bool crt_load_file(FIL *file, CRT_HEADER *header, u8 crt_flags)
+static bool crt_load_file(FIL *file, CRT_HEADER *header, u8 crt_flags,
+                          u8 flash_banks)
 {
     u8 banks = crt_program_file(file, header->cartridge_type);
     if (!banks)
     {
         return false;
+    }
+
+    // Banks 4 and up are not in the file, as they are already in flash
+    if (flash_banks)
+    {
+        banks = flash_banks;
     }
 
     if (!(crt_flags & CRT_FLAG_VIC) &&
@@ -452,8 +459,13 @@ static void usb_crt_reply(bool ok)
 //
 // PC:  "EFSTART:CRT\0"             Cartridge: 'C'
 // PC:  File size (32 bit, little endian) and the 64 byte CRT header
-//                                  Cartridge: 'C', or 'E' if not supported
+//                                  Cartridge: 'C', 'S', or 'E' if not supported
 // PC:  Rest of the file            Cartridge: 'C', or 'E' if invalid
+//
+// The reserved bytes of the header are the number of banks and the CRC of the
+// banks from 4 and up (32 bit, little endian), or 0. The reply is 'S' if flash
+// has these banks already. The PC then sends the size, the header and the rest
+// again for a file with only bank 0-3
 static bool usb_load_crt(void)
 {
     // The command is sent in one USB packet, so all of it is here.
@@ -467,18 +479,32 @@ static bool usb_load_crt(void)
 
     FIL file;
     file.obj.fs = USB_FILE;
-    file.obj.objsize = 4;
-    file.fptr = 0;
-
-    u32 size;
-    file_read(&file, &size, 4);
-    file.obj.objsize = size;
-    file.fptr = 0;
-
     CRT_HEADER header;
-    usb_crt_reply(crt_load_header(&file, &header) &&
-                  crt_is_supported(header.cartridge_type));
-    usb_crt_reply(crt_load_file(&file, &header, CRT_FLAG_NONE));
+    u8 banks = 0;
+    while (true)
+    {
+        u32 size;
+        file.obj.objsize = 4;
+        file.fptr = 0;
+        file_read(&file, &size, 4);
+        file.obj.objsize = size;
+        file.fptr = 0;
+
+        bool ok = crt_load_header(&file, &header) &&
+                  crt_is_supported(header.cartridge_type);
+        u32 hash;
+        memcpy(&hash, &header.reserved[1], 4);
+        if (!ok || banks || header.reserved[0] <= 4 || header.reserved[0] > 64 ||
+            crt_calc_flash_crc(header.reserved[0]) != hash)
+        {
+            usb_crt_reply(ok);
+            break;
+        }
+        // Flash already has these banks. Get a file with only the RAM banks
+        banks = header.reserved[0];
+        usb_putc('S');
+    }
+    usb_crt_reply(crt_load_file(&file, &header, CRT_FLAG_NONE, banks));
 
     // There is no file on the SD card to save changes to
     dat_file.file[0] = 0;
