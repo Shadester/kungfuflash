@@ -17,7 +17,8 @@ LAUNCHER = $(LAUNCHER_DIR)build/KungFuLauncher_v$(version).bin
 # debug build?
 DEBUG = 0 #1
 # optimization
-OPT = -Os -fwhole-program #-Og
+# The two last options save space, and do not change the C64 bus handlers
+OPT = -Os -fwhole-program -fno-move-loop-invariants -fno-tree-switch-conversion #-Og
 
 #######################################
 # paths

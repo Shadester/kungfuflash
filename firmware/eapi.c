@@ -20,6 +20,12 @@
 
 static void eapi_open_dat(FIL *file)
 {
+    // Changes are lost at reset without a SD card
+    if (!sd_card_mounted)
+    {
+        return;
+    }
+
     if (!file_open(file, DAT_FILENAME, FA_READ|FA_WRITE)
         || f_size(file) != (sizeof(dat_file) + sizeof(dat_buffer)))
     {
@@ -30,6 +36,11 @@ static void eapi_open_dat(FIL *file)
 
 static void eapi_save_header(FIL *file)
 {
+    if (!sd_card_mounted)
+    {
+        return;
+    }
+
     if (!file_seek(file, 0) ||
         file_write(file, &dat_file, sizeof(dat_file)) != sizeof(dat_file) ||
         !file_sync(file))
@@ -62,6 +73,11 @@ static void eapi_save_buffer(FIL *file)
 
 static void eapi_save_buffer_byte(FIL *file, u16 pos, u8 byte, bool sync)
 {
+    if (!sd_card_mounted)
+    {
+        return;
+    }
+
     if (!file_seek(file, sizeof(dat_file) + pos) ||
         file_write(file, &byte, 1) != 1 ||
         (sync && !file_sync(file)))
@@ -130,7 +146,8 @@ static void eapi_handle_write_flash(FIL *file, u16 addr, u8 value)
 
 static void eapi_handle_erase_sector(FIL *file, u8 bank, u16 addr)
 {
-    if (bank >= 64 || (bank % 8))
+    // The SD card is used as backup when erasing
+    if (bank >= 64 || (bank % 8) || !sd_card_mounted)
     {
         wrn("Got invalid sector to erase: bank %u", bank);
         ef3_send_reply(REPLY_WRITE_ERROR);

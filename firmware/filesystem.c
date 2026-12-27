@@ -81,8 +81,28 @@ static bool file_open(FIL *file, const char *file_name, u8 mode)
     return res == FR_OK;
 }
 
+// Marks a file that is received via USB. Only file_read and f_eof can be used
+#define USB_FILE ((FATFS *)1)
+
+static u32 usb_file_read(FIL *file, u8 *buffer, size_t bytes)
+{
+    u32 i;
+    for (i=0; i<bytes && !f_eof(file); i++)
+    {
+        buffer[i] = usb_getc();
+        file->fptr++;
+    }
+
+    return i;
+}
+
 static u32 file_read(FIL *file, void *buffer, size_t bytes)
 {
+    if (file->obj.fs == USB_FILE)
+    {
+        return usb_file_read(file, buffer, bytes);
+    }
+
     UINT bytes_read;
     FRESULT res = f_read(file, buffer, bytes, &bytes_read);
     if (res != FR_OK)

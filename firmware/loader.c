@@ -410,6 +410,81 @@ static u32 crt_calc_flash_crc(u8 banks)
     return crc_get();
 }
 
+static bool crt_load_file(FIL *file, CRT_HEADER *header, u8 crt_flags)
+{
+    u8 banks = crt_program_file(file, header->cartridge_type);
+    if (!banks)
+    {
+        return false;
+    }
+
+    if (!(crt_flags & CRT_FLAG_VIC) &&
+        header->cartridge_type == CRT_EASYFLASH &&
+        memcmp("eapi", dat_buffer + EAPI_OFFSET, 4) == 0)
+    {
+        // Replace EAPI with the one for Kung Fu Flash
+        memcpy(dat_buffer + EAPI_OFFSET,
+               CRT_LAUNCHER_BANK + EAPI_OFFSET, EAPI_SIZE);
+    }
+
+    dat_file.crt.type = header->cartridge_type;
+    dat_file.crt.hw_rev = header->hardware_revision;
+    dat_file.crt.exrom = header->exrom;
+    dat_file.crt.game = header->game;
+    dat_file.crt.banks = banks;
+    dat_file.crt.flags = crt_flags;
+    dat_file.crt.flash_hash = crt_calc_flash_crc(banks);
+    dat_file.boot_type = DAT_CRT;
+    return true;
+}
+
+static void usb_crt_reply(bool ok)
+{
+    usb_putc(ok ? 'C' : 'E');
+    delay_ms(20);   // Let the reply reach the PC before USB is disabled
+    if (!ok)
+    {
+        restart_to_menu();
+    }
+}
+
+// Receive a CRT file via USB. The C64 must be in reset.
+//
+// PC:  "EFSTART:CRT\0"             Cartridge: 'C'
+// PC:  File size (32 bit, little endian) and the 64 byte CRT header
+//                                  Cartridge: 'C', or 'E' if not supported
+// PC:  Rest of the file            Cartridge: 'C', or 'E' if invalid
+static bool usb_load_crt(void)
+{
+    // The command is sent in one USB packet, so all of it is here.
+    // Anything else is handled by the launcher
+    if (memcmp(urx_fifo, "EFSTART:CRT", 12) != 0)
+    {
+        return false;
+    }
+    urx_pos = 0;
+    usb_crt_reply(true);
+
+    FIL file;
+    file.obj.fs = USB_FILE;
+    file.obj.objsize = 4;
+    file.fptr = 0;
+
+    u32 size;
+    file_read(&file, &size, 4);
+    file.obj.objsize = size;
+    file.fptr = 0;
+
+    CRT_HEADER header;
+    usb_crt_reply(crt_load_header(&file, &header) &&
+                  crt_is_supported(header.cartridge_type));
+    usb_crt_reply(crt_load_file(&file, &header, CRT_FLAG_NONE));
+
+    // There is no file on the SD card to save changes to
+    dat_file.file[0] = 0;
+    return true;
+}
+
 static bool upd_load(FIL *file, char *firmware_name)
 {
     u32 len = file_read(file, dat_buffer, sizeof(dat_buffer));

@@ -181,6 +181,7 @@ static u32 ubuf[0x20];
 
 static u8 utx_fifo[0x200], urx_fifo[0x200];
 static volatile u32 utx_pos = 0, urx_pos = 0;
+static u32 urx_rd = 0;
 static volatile bool utx_wait = false, urx_wait = false;
 
 static struct usb_cdc_line_coding cdc_line = {
@@ -287,8 +288,12 @@ static char usb_getc(void)
     urx_wait = true;
     __DSB();
 
-    char ch = urx_fifo[0];
-    memmove(&urx_fifo[0], &urx_fifo[1], --urx_pos);
+    char ch = urx_fifo[urx_rd++];
+    if (urx_rd == urx_pos)
+    {
+        // Only reuse the buffer when empty, to avoid moving data for each byte
+        urx_rd = urx_pos = 0;
+    }
     COMPILER_BARRIER();
 
     urx_wait = false;

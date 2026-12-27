@@ -17,7 +17,8 @@ Without an SD card:
 * PRG and P00 files can be sent from a PC via [USB](#usb-port)
 * BASIC, the kill options and the diagnostic tool are available
 * Settings and the phi2 offset can't be saved, as they are stored on the SD card
-* CRT files and disk images can't be started
+* Disk images can't be started
+* CRT files can only be started via USB, and what an EasyFlash program saves is lost at reset
 
 With an SD card, it is intended to work as v1.55. If the card is inserted or found later, the C64 is reset and the normal start continues.
 
@@ -25,6 +26,15 @@ The L version has not yet been tested on a real C64.
 
 Firmware files for v1.55L and the official v1.55 are in the [release](release) folder. To go back, select the v1.55 file in the launcher, or [install it via USB or SWD](firmware/README.md).
 See [CLAUDE.md](CLAUDE.md) for how to build the firmware.
+
+### CRT files via USB
+
+Newer builds of v1.55L also have:
+
+* CRT files can be sent via USB with `kff run game.crt` from [kff-rs](https://github.com/Shadester/kff-rs). As with a CRT from the SD card, the first 64 KB stay in RAM and only the rest is written to flash memory. USB is off while the CRT runs
+* Data from USB is received faster
+
+This build has not yet been tested on a real C64. The v1.55L file in the release folder is the older build, without these changes.
 
 ## Hardware
 

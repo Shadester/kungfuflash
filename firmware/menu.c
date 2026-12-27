@@ -51,10 +51,13 @@ static void menu_loop(void)
         {
             if (usb_gotc())
             {
-                dat_file.boot_type = DAT_USB;
-                should_save_dat = false;
                 cmd = CMD_WAIT_SYNC;
                 c64_disable();
+                if (!usb_load_crt())
+                {
+                    dat_file.boot_type = DAT_USB;
+                    should_save_dat = false;
+                }
                 break;
             }
 
